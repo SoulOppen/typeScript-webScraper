@@ -1,10 +1,23 @@
-const args = process.argv.slice(2)
-if (args.length < 1) {
-    console.error('Muy poco argumentos')
-    process.exit(1)
+import { crawlSiteAsync } from "./crawl";
+
+async function main() {
+    const [, , baseURL, maxConcurrencyArg, maxPagesArg] = process.argv;
+
+    if (!baseURL) {
+        console.error("Usage: npm run start <URL> <maxConcurrency> <maxPages>");
+        process.exit(1);
+    }
+
+    const maxConcurrency = Number(maxConcurrencyArg) || 5;
+    const maxPages = Number(maxPagesArg) || 100;
+
+    crawlSiteAsync(baseURL, maxConcurrency, maxPages)
+        .then((pages) => {
+            for (const [url, count] of Object.entries(pages)) {
+                console.log(`${url}: ${count}`);
+            }
+        });
+
 }
-if (args.length > 1) {
-    console.error('Muchos  argumentos')
-    process.exit(1)
-}
-console.log(`El web crawlwer para la pagina "${args[0]}" esta iniciando`)
+
+main();
